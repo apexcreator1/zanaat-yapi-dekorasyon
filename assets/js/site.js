@@ -43,19 +43,16 @@
   /* ---------- Teklif formu (yalnız görünüm, gönderim yok) ---------- */
   var form = document.getElementById('teklif-form');
   if (form) {
-    var hIs = document.getElementById('hata-is'), hTel = document.getElementById('hata-tel'), tel = document.getElementById('tel');
+    var hTel = document.getElementById('hata-tel'), tel = document.getElementById('tel');
     var sonuc = document.getElementById('form-sonuc');
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      var isSecili = !!form.querySelector('input[name="is"]:checked');
       var telOk = tel.value.replace(/\D/g, '').length >= 10;
-      hIs.hidden = isSecili; hTel.hidden = telOk;
+      hTel.hidden = telOk;
       tel.setAttribute('aria-invalid', telOk ? 'false' : 'true');
-      if (!isSecili) { form.querySelector('input[name="is"]').focus(); return; }
       if (!telOk) { tel.focus(); return; }
       sonuc.hidden = false; sonuc.focus();
     });
-    form.addEventListener('change', function (e) { if (e.target.name === 'is') hIs.hidden = true; });
   }
 
   /* ---------- İmza sahnesi ---------- */
@@ -91,8 +88,12 @@
     document.querySelectorAll('.etiketler [data-et]').forEach(function (el) { etiketler[el.getAttribute('data-et')] = el; });
     var lejant = document.querySelectorAll('.lejant [data-l]');
     var lejantKutu = document.querySelector('.lejant');
-    var EVRE = ZanaatSahne.EVRE;
-    var sonW = 0, sonH = 0;
+    var lejantAd = document.querySelector('.lejant-ad');
+    var EVRE = ZanaatSahne.EVRE, SIRA = ZanaatSahne.SIRA;
+    var adlar = {};
+    lejant.forEach(function (l) { adlar[l.getAttribute('data-l')] = l.textContent; });
+    var sonW = 0, sonH = 0, sonAktif = null;
+    var kenet = function (x) { return x < 0 ? 0 : x > 1 ? 1 : x; };
 
     function boyutla() {
       var w = tuval.clientWidth, h = tuval.clientHeight;
@@ -106,18 +107,38 @@
     function ciz(p) {
       var r = sahne.ciz(p);
       if (!r) return;
-      var gor = Math.min(1, Math.max(0, (p - 0.885) / 0.045));
-      var W = tuval.clientWidth;
+      var W = tuval.clientWidth, H = tuval.clientHeight;
+      var v = EVRE.villa, vLen = v[1] - v[0];
+      // Bitmiş evde bütün ustaların işi aynı anda işaretlenir
+      var son = kenet((p - (v[0] + vLen * 0.48)) / (vLen * 0.2));
       for (var k in etiketler) {
-        var el = etiketler[k], xy = r.etiket[k];
-        if (!xy) continue;
+        var el = etiketler[k], cifte = r.etiket[k], e = EVRE[k];
+        if (!cifte || !e) continue;
+        var len = e[1] - e[0];
+        // Kendi aşamasında: gelir, bekler, gider
+        var kendi = Math.min(kenet((p - (e[0] + len * 0.12)) / (len * 0.12)), kenet((e[1] - p) / (len * 0.12)));
+        var j = son > 0 ? 1 : 0, op = son > 0 ? son : kendi, xy = cifte[j];
+        var ic = xy[2] && xy[0] > -20 && xy[0] < W + 20 && xy[1] > 40 && xy[1] < H - 20;
+        if (!ic) op = 0;
+        if (op <= 0) { if (el.style.opacity !== '0') el.style.opacity = 0; continue; }
         var x = Math.min(Math.max(xy[0] - 9, 8), W - el.offsetWidth - 8);
         el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + (xy[1] - el.offsetHeight / 2).toFixed(1) + 'px,0)';
-        el.style.opacity = gor;
+        el.style.opacity = op.toFixed(3);
       }
-      var aktif = p < EVRE.siva[0] ? 'orgu' : p < EVRE.seramik[0] ? 'siva' : p < EVRE.kesit[0] ? 'seramik' : 'kesit';
-      lejant.forEach(function (l) { l.classList.toggle('on', l.getAttribute('data-l') === aktif); });
-      lejantKutu.style.opacity = Math.min(1, Math.max(0, (p - 0.07) / 0.04));
+      // Alt gösterge: biten aşamalar dolu, şimdiki vurgulu
+      var aktif = null;
+      for (var i = 0; i < SIRA.length; i++) if (p >= EVRE[SIRA[i]][0]) aktif = SIRA[i];
+      if (aktif !== sonAktif) {
+        sonAktif = aktif;
+        var ai = SIRA.indexOf(aktif);
+        lejant.forEach(function (l) {
+          var li = SIRA.indexOf(l.getAttribute('data-l'));
+          l.classList.toggle('on', li === ai);
+          l.classList.toggle('bitti', li < ai);
+        });
+        if (lejantAd) lejantAd.textContent = aktif ? adlar[aktif] : '';
+      }
+      lejantKutu.style.opacity = kenet((p - EVRE.temel[0] + 0.01) / 0.02);
     }
 
     var durum = { p: 0 };
@@ -127,12 +148,13 @@
       onUpdate: function () { ciz(durum.p); }
     });
     tl.to(durum, { p: 1, duration: 1 }, 0);
-    tl.to('.giris', { autoAlpha: 0, y: -28, duration: 0.04 }, 0.05);
-    var evreler = [['orgu', 0.10, 0.39], ['siva', 0.43, 0.56], ['seramik', 0.60, 0.80], ['kesit', 0.85, null]];
-    evreler.forEach(function (e) {
-      var el = '.evre[data-evre="' + e[0] + '"] .evre-metin';
-      tl.fromTo(el, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.03, immediateRender: false }, e[1]);
-      if (e[2]) tl.to(el, { autoAlpha: 0, y: -24, duration: 0.03 }, e[2]);
+    tl.to('.giris', { autoAlpha: 0, y: -28, duration: 0.018 }, 0.014);
+    // Her aşamanın yazısı kendi diliminde görünür; son yazı sayfa sonuna kadar kalır
+    SIRA.forEach(function (k) {
+      var e = EVRE[k], len = e[1] - e[0], el = '.evre[data-evre="' + k + '"] .evre-metin';
+      var gir = k === 'villa' ? e[0] + len * 0.4 : e[0] + len * 0.06;
+      tl.fromTo(el, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: Math.min(0.016, len * 0.2), immediateRender: false }, gir);
+      if (k !== 'villa') tl.to(el, { autoAlpha: 0, y: -24, duration: Math.min(0.014, len * 0.18) }, e[1] - len * 0.2);
     });
 
     window.addEventListener('resize', boyutla);
