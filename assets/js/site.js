@@ -118,7 +118,7 @@
         // Kendi aşamasında: gelir, bekler, gider
         var kendi = Math.min(kenet((p - (e[0] + len * 0.12)) / (len * 0.12)), kenet((e[1] - p) / (len * 0.12)));
         var j = son > 0 ? 1 : 0, op = son > 0 ? son : kendi, xy = cifte[j];
-        var ic = xy[2] && xy[0] > -20 && xy[0] < W + 20 && xy[1] > 40 && xy[1] < H - 20;
+        var ic = xy && xy[2] &&xy[0] > -20 && xy[0] < W + 20 && xy[1] > 40 && xy[1] < H - 20;
         if (!ic) op = 0;
         if (op <= 0) { if (el.style.opacity !== '0') el.style.opacity = 0; continue; }
         var x = Math.min(Math.max(xy[0] - 9, 8), W - el.offsetWidth - 8);
