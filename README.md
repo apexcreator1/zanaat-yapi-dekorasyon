@@ -1,4 +1,4 @@
-# Zanaat Yapı Dekorasyon · taslak önizleme
+# Zanaatkar İnşaat Dekorasyon · taslak önizleme
 
 Yayın öncesi tasarım taslağı. Arama motorlarına kapalı (noindex). Form bağlı değil.
 

@@ -213,3 +213,21 @@ a{color:inherit}
 .uc-boyut .belir{opacity:0;transform:translateY(24px)}
 .cekim *{transition:none!important}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* kartvizit bilgileri */
+.hizmet-ek{margin-top:40px;padding-top:22px;border-top:1px solid var(--cizgi)}
+.hizmet-ek h3{font-family:var(--baslik);font-weight:600;font-size:22px;margin:0 0 12px}
+.hizmet-ek ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 10px}
+.hizmet-ek li{border:1px solid var(--cizgi);border-radius:999px;padding:7px 14px;font-size:15px}
+.ekip-ad{margin-top:18px}
+.ekip-ad strong{color:var(--murekkep);font-weight:600}
+.kunye dd{text-align:right;overflow-wrap:anywhere}
+.kunye a,.alt a{color:inherit;text-decoration-color:var(--tugla);text-underline-offset:3px}
+.kunye a,.alt a{display:inline-block;padding:11px 0;margin:-11px 0}
+
+/* Z şimşek logo */
+.marka{gap:11px}
+.marka .marka-isaret{width:36px;height:31.5px;flex:none}
+.marka>span{display:inline-block;transform:skewX(-8deg);transform-origin:left bottom}
+.alt-marka{display:flex;align-items:center;gap:10px}
+.alt-marka .marka-isaret{width:30px;height:26px;flex:none}
