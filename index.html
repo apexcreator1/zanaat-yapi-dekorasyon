@@ -56,18 +56,11 @@ d.className+=hafif?' sabit':' uc-boyut';if(/[?&]cekim/.test(q))d.className+=' ce
 
     <h2 class="gizli">Bir ev nasıl yapılır</h2>
     <ol class="evreler">
-      <li class="evre" data-evre="temel">
-        <figure class="evre-kare"><img src="assets/img/sahne-temel.jpg" alt="Çizim: arsa temizlenmiş, ip çekilmiş, beton temel plakası dökülmüş, filiz demirleri yukarı bakıyor" width="960" height="720" loading="lazy" decoding="async"><figcaption>Çizim</figcaption></figure>
-        <div class="evre-metin">
-          <h3>Temel ve beton</h3>
-          <p>Arsa temizlenir, ölçü alınır, demir bağlanır, beton dökülür. Evin bütün yükü bu katmanın üstünde durur.</p>
-        </div>
-      </li>
       <li class="evre" data-evre="kaba">
-        <figure class="evre-kare"><img src="assets/img/sahne-kaba.jpg" alt="Çizim: iki katlı villanın tuğla duvarları yükselmiş, içeride sarı elektrik hatları, mavi ve kırmızı su boruları" width="960" height="720" loading="lazy" decoding="async"><figcaption>Çizim</figcaption></figure>
+        <figure class="evre-kare"><img src="assets/img/sahne-kaba.jpg" alt="Çizim: temel üstünde iki katlı villanın tuğla duvarları yükselmiş, içeride sarı elektrik hatları, mavi ve kırmızı su boruları" width="960" height="720" loading="lazy" decoding="async"><figcaption>Çizim</figcaption></figure>
         <div class="evre-metin">
-          <h3>Duvar, tesisat ve sıva</h3>
-          <p>Duvarlar sıra sıra, şakülünde yükselir. Elektrik ve su hatları duvarın içinden çekilir, sonra içte ve dışta sıva kapanır.</p>
+          <h3>Temel, duvar ve tesisat</h3>
+          <p>Arsa temizlenir, temel betonu dökülür. Duvarlar şakülünde yükselir, elektrik ve su hatları duvarın içinden çekilir, sonra sıva kapanır.</p>
         </div>
       </li>
       <li class="evre" data-evre="ic">
@@ -103,7 +96,7 @@ d.className+=hafif?' sabit':' uc-boyut';if(/[?&]cekim/.test(q))d.className+=' ce
       <span data-et="bahce">Bahçe duvarı</span>
     </div>
     <div class="lejant" aria-hidden="true">
-      <div class="lejant-cizgi"><span data-l="temel">Temel ve beton</span><span data-l="kaba">Duvar · tesisat · sıva</span><span data-l="ic">Seramik · boya · iç işler</span><span data-l="villa">Çatı · bahçe · bitmiş ev</span></div>
+      <div class="lejant-cizgi"><span data-l="kaba">Temel · duvar · tesisat</span><span data-l="ic">Seramik · boya · iç işler</span><span data-l="villa">Çatı · bahçe · bitmiş ev</span></div>
       <p class="lejant-ad"></p>
     </div>
   </div>
@@ -176,9 +169,14 @@ d.className+=hafif?' sabit':' uc-boyut';if(/[?&]cekim/.test(q))d.className+=' ce
 
 <!-- EKİP -->
 <section id="ekip" class="bolum ekip" aria-labelledby="ekip-b">
-  <div class="ekip-gorsel" data-desen="ekip">
-    <img src="fotograflar/ekip/ekip.jpg" alt="Zanaatkar İnşaat Dekorasyon ekibi" loading="lazy" decoding="async">
-    <span>Ekip fotoğrafı eklenecek</span>
+  <div class="ekip-kartlar" data-desen="ekip">
+    <figure class="kisi-kart">
+      <img class="kisi-foto" src="fotograflar/ekip/selim-semerci.jpg" alt="Selim Semerci" width="256" height="256" loading="lazy" decoding="async">
+      <figcaption>
+        <strong class="kisi-ad">Selim Semerci</strong>
+        <span class="kisi-gorev">Görev: <span class="yer-tutucu">[eklenecek]</span></span>
+      </figcaption>
+    </figure>
   </div>
   <div class="ekip-metin">
     <h2 id="ekip-b">Ekip</h2>
@@ -198,7 +196,7 @@ d.className+=hafif?' sabit':' uc-boyut';if(/[?&]cekim/.test(q))d.className+=' ce
       <div><dt>WhatsApp</dt><dd><a href="https://wa.me/905308520464" rel="noopener">Mesaj yazın</a></dd></div>
       <div><dt>E-posta</dt><dd><a href="mailto:zanaatkardekoor07@gmail.com">zanaatkardekoor07@gmail.com</a></dd></div>
       <div><dt>Adres</dt><dd>İslamlar Mah. Akbel Sok. No:368<br>Kalkan, Kaş / Antalya</dd></div>
-      <div><dt>Çalışma saatleri</dt><dd class="yer-tutucu">[eklenecek]</dd></div>
+      <div><dt>Çalışma saatleri</dt><dd>Günler <span class="yer-tutucu">[eklenecek]</span>, 08.00-18.00</dd></div>
     </dl>
   </div>
 
@@ -227,6 +225,7 @@ d.className+=hafif?' sabit':' uc-boyut';if(/[?&]cekim/.test(q))d.className+=' ce
   <p class="alt-marka"><svg class="marka-isaret" viewBox="0 0 32 28" aria-hidden="true"><path d="M7.2 1 H31 L24.8 27 H1 Z" fill="#1f1d1a"/><path d="M9.4 4.6 H25.2 L24.5 8 L18 12.4 H22.4 L13.2 20 H21.8 L21 23.4 H5.2 L6 20 L12.6 15.6 H8.2 L16.2 8 H8.6 Z" fill="#F2A81D"/></svg>Zanaatkar İnşaat Dekorasyon</p>
   <p>Villa, ev ve işyeri dekorasyonu · havuz ve bahçe · seramik · duvar · sıva · boya · demir işleri</p>
   <p>İslamlar Mah. Akbel Sok. No:368, Kalkan, Kaş / Antalya · <a href="tel:+905308520464">+90 530 852 04 64</a></p>
+  <p>Çalışma saatleri: Günler <span class="yer-tutucu">[eklenecek]</span>, 08.00-18.00</p>
   <p class="alt-not">Bu sayfa ilk taslaktır. Galeri ve hizmet görselleri örnektir; kendi iş fotoğraflarımız eklenecek.</p>
 </footer>
 

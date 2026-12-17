@@ -181,121 +181,30 @@
     });
     function goster() { tl.progress(durum.p); ciz(durum.p); }
 
-    /* ---- Adım adım oynatma: her kaydırma hareketi bir aşama ----
-       Duraklar: 0 giriş, 1 temel, 2 kaba, 3 iç işler, 4 bitmiş villa.
-       Sahne sayfanın başındayken bir hareket bir aşamayı kendiliğinden oynatır;
-       son aşamadan sonra sayfa normal kayar, en üste dönüp yukarı kaydırınca geri gider. */
-    var DUR = [0, GRUP[0][3], GRUP[1][3], GRUP[2][3], 1];
-    var SURE = [0, 1.3, 1.4, 1.4, 1.7];
-    var adim = 0, oyna = null, kutu = document.getElementById('sahne');
-    function isaretle() { kutu.setAttribute('data-adim', adim); kutu.setAttribute('data-p', durum.p.toFixed(3)); }
-    function kapida() { return (window.pageYOffset || document.documentElement.scrollTop || 0) <= 2; }
-    function oynuyor() { return !!(oyna && oyna.isActive()); }
-    // son aşama oynarken sayfa hemen kaçmasın; çoğu bitince normal kaydırma serbest
-    function tutar() { return oynuyor() && oyna.progress() < 0.75; }
-    function git(n, hizli) {
-      n = Math.max(0, Math.min(DUR.length - 1, n));
-      var surmekte = oynuyor();
-      adim = n;
-      kutu.setAttribute('data-adim', n);
-      if (oyna) oyna.kill();
-      var hedef = DUR[n], fark = Math.abs(hedef - durum.p);
-      if (fark < 1e-4) { durum.p = hedef; goster(); oyna = null; isaretle(); return; }
-      var aralik = Math.abs(DUR[n] - DUR[n > 0 ? n - 1 : 1]) || 0.2;
-      var sure = hizli != null ? hizli : Math.max(0.55, (SURE[n] || 1.3) * Math.min(1.25, fark / aralik));
-      if (sure === 0) { durum.p = hedef; goster(); oyna = null; isaretle(); return; }
-      oyna = gsap.to(durum, {
-        p: hedef, duration: sure, ease: surmekte ? 'power1.out' : 'sine.inOut',
-        onUpdate: goster, onComplete: function () { oyna = null; isaretle(); }
-      });
+    /* ---- Kısa, kilitsiz sahne: normal kaydırmaya bağlı, 3 aşama ----
+       Sahne bölümü telefonda 2,5, masaüstünde 2,4 ekran boyu; yapışkan kısım ekranda kalırken
+       kaydırma ev yapımını ilerletir. Kaydırma hiç tutulmaz; hızlı kaydırmada sahne kısa bir
+       yumuşatmayla yetişir (atlama yok). Kaydırmanın son %12'sinde bitmiş villa durur. */
+    var DUR = [0].concat(GRUP.map(function (g) { return g[3]; }));
+    var BITIS = 0.88;
+    var kutu = document.getElementById('sahne');
+    var yetis = gsap.quickTo(durum, 'p', { duration: 0.4, ease: 'power2.out', onUpdate: function () { goster(); isaretle(); } });
+    function isaretle() {
+      var a = 0;
+      for (var i = 1; i < DUR.length; i++) if (durum.p >= DUR[i] - 0.002) a = i;
+      kutu.setAttribute('data-adim', a); kutu.setAttribute('data-p', durum.p.toFixed(3));
     }
-    function ileri() { if (adim < DUR.length - 1) git(adim + 1); }
-    function geri() { if (adim > 0) git(adim - 1); }
-    function acikPencere() { return dlg && dlg.open; }
-
-    // Fare tekerleği ve dokunmatik yüzey: aralıksız gelen olaylar tek hareket sayılır
-    var jest = null, sonAdimZaman = 0;
-    window.addEventListener('wheel', function (e) {
-      if (e.ctrlKey || acikPencere()) return;
-      var dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1);
-      if (!dy || Math.abs(e.deltaX) > Math.abs(dy)) return;
-      var simdi = performance.now(), yon = dy > 0 ? 1 : -1, buyuk = Math.abs(dy);
-      var yeni = !jest || simdi - jest.t > 220 || yon !== jest.yon;
-      if (!yeni) {
-        jest.t = simdi; jest.iz.push(buyuk); if (jest.iz.length > 8) jest.iz.shift();
-        if (buyuk > jest.tepe) jest.tepe = buyuk;
-        if (buyuk < jest.tepe * 0.6) jest.sonuyor = true;
-        // ataletle sönen kaydırmanın ortasında yeni parmak hareketi: son 3 olay öncekilerden belirgin güçlü
-        var iz = jest.iz;
-        if (jest.sonuyor && iz.length === 8 && simdi - sonAdimZaman > 350) {
-          var son3 = (iz[5] + iz[6] + iz[7]) / 3, once = (iz[0] + iz[1] + iz[2] + iz[3] + iz[4]) / 5;
-          if (son3 >= 8 && son3 > once * 2.5) yeni = true;
-        }
-      }
-      if (yeni) jest = { t: simdi, yon: yon, tepe: buyuk, iz: [buyuk], sonuyor: false, bas: kapida(), adim: false };
-      if (!jest.bas) return;
-      if (jest.adim) { e.preventDefault(); return; }
-      if (yon > 0) {
-        if (adim < DUR.length - 1) { e.preventDefault(); ileri(); jest.adim = true; sonAdimZaman = simdi; }
-        else if (tutar()) e.preventDefault();
-      } else if (adim > 0 && kapida()) {
-        e.preventDefault(); geri(); jest.adim = true; sonAdimZaman = simdi;
-      }
-    }, { passive: false });
-
-    // Telefon: her parmak kaydırması bir aşama
-    var dok = null;
-    window.addEventListener('touchstart', function (e) {
-      if (e.touches.length !== 1 || acikPencere()) { dok = null; return; }
-      dok = { x: e.touches[0].clientX, y: e.touches[0].clientY, bas: kapida(), mod: null, adim: false };
-    }, { passive: true });
-    window.addEventListener('touchmove', function (e) {
-      if (!dok) return;
-      if (e.touches.length !== 1) { dok = null; return; }
-      var dy = dok.y - e.touches[0].clientY, dx = dok.x - e.touches[0].clientX;
-      if (!dok.mod) {
-        if (!dy && !dx) return;
-        var yon = dy > 0 ? 1 : -1;
-        if (!dok.bas || Math.abs(dx) > Math.abs(dy) * 1.5) dok.mod = 'dogal';
-        else if (yon > 0 ? (adim < DUR.length - 1 || tutar()) : adim > 0) { dok.mod = 'adim'; dok.yon = yon; }
-        else dok.mod = 'dogal';
-      }
-      if (dok.mod !== 'adim') return;
-      if (e.cancelable) e.preventDefault();
-      if (!dok.adim && dok.yon * dy > 30) {
-        dok.adim = true;
-        if (dok.yon > 0) ileri(); else geri();
-      }
-    }, { passive: false });
-    window.addEventListener('touchend', function () { dok = null; }, { passive: true });
-    window.addEventListener('touchcancel', function () { dok = null; }, { passive: true });
-
-    // Klavye: aşağı ok, Page Down, boşluk ileri; yukarı ok, Page Up geri
-    window.addEventListener('keydown', function (e) {
-      if (e.altKey || e.ctrlKey || e.metaKey || acikPencere() || !kapida()) return;
-      var t = e.target, ad = t && t.tagName;
-      if (ad === 'INPUT' || ad === 'TEXTAREA' || ad === 'SELECT' || ad === 'BUTTON' || (t && t.isContentEditable)) return;
-      var k = e.key, yon = 0;
-      if (k === 'ArrowDown' || k === 'PageDown' || (k === ' ' && !e.shiftKey)) yon = 1;
-      else if (k === 'ArrowUp' || k === 'PageUp' || (k === ' ' && e.shiftKey)) yon = -1;
-      if (!yon) return;
-      if (yon > 0 ? adim < DUR.length - 1 : adim > 0) {
-        e.preventDefault();
-        if (!e.repeat) { if (yon > 0) ileri(); else geri(); }
-      }
-    });
-
-    // Sayfa başka yoldan aşağı inerse (bağlantı, Tab, End, kaydırma çubuğu) ev bitmiş hâliyle kalır
-    function cikis() {
-      if (kapida() || adim === DUR.length - 1) return;
-      var y = window.pageYOffset || document.documentElement.scrollTop || 0;
-      git(DUR.length - 1, y > window.innerHeight * 0.5 ? 0 : 0.6);
+    function hedefP() {
+      var r = kutu.getBoundingClientRect(), yol = kutu.offsetHeight - window.innerHeight;
+      if (yol <= 0) return r.top < 0 ? 1 : 0;
+      return kenet(kenet(-r.top / yol) / BITIS);
     }
-    window.addEventListener('scroll', cikis, { passive: true });
+    function kaydi() { yetis(hedefP()); }
+    window.addEventListener('scroll', kaydi, { passive: true });
 
     window.addEventListener('resize', boyutla);
+    window.addEventListener('resize', kaydi);
     sonW = 0; boyutla();
-    goster(); isaretle();
-    cikis();
+    durum.p = hedefP(); goster(); isaretle();
   }
 })();

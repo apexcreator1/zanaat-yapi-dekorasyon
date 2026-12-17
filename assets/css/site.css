@@ -59,7 +59,8 @@ a{color:inherit}
 .evre-kare figcaption{position:absolute;left:10px;top:10px;font:400 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;background:rgba(247,245,240,.9);padding:5px 7px;color:var(--gri)}
 
 /* 3B kipi */
-.uc-boyut .sahne{height:100vh;height:100svh}
+.uc-boyut .sahne{height:240vh;height:240svh}
+@media (max-width:819px){.uc-boyut .sahne{height:250vh;height:250svh}}
 .uc-boyut .sahne-yapiskan{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .uc-boyut .sahne-tuval{position:absolute;left:0;top:0;width:100%;height:100vh;height:100lvh;display:block}
 .uc-boyut .giris,.uc-boyut .evre-metin{position:absolute;left:var(--kenar);top:50%;transform:translateY(-50%);max-width:min(32rem,38vw)}
@@ -108,7 +109,7 @@ a{color:inherit}
 .sabit .evre-kare img{width:100%;height:100%;object-fit:cover}
 .sabit .evre-metin{margin-top:16px}
 .sabit .evre h3{font-size:34px}
-@media (min-width:820px){.sabit .evreler{grid-template-columns:1fr 1fr;gap:56px 40px}}
+@media (min-width:900px){.sabit .evreler{grid-template-columns:repeat(3,1fr);gap:56px 32px}.sabit .evre h3{font-size:30px}}
 
 /* ---------- Bölümler ---------- */
 .bolum{padding:clamp(72px,11vw,140px) var(--kenar) 0}
@@ -171,6 +172,12 @@ a{color:inherit}
 /* Ekip */
 .ekip{display:grid;gap:28px}
 .ekip-gorsel{aspect-ratio:4/3;overflow:hidden;display:grid;place-items:center}
+.ekip-kartlar{display:grid;place-items:center;padding:clamp(36px,6vw,64px) 20px;min-height:clamp(280px,30vw,400px)}
+.kisi-kart{margin:0;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;background:rgba(247,245,240,.92);padding:28px 32px 24px;width:min(280px,100%)}
+.kisi-foto{width:128px;height:128px;border-radius:50%;object-fit:cover;background:#CFC8BC;box-shadow:0 0 0 4px var(--kagit),0 0 0 5px var(--cizgi)}
+.kisi-kart figcaption{display:flex;flex-direction:column;gap:4px}
+.kisi-ad{font-family:var(--baslik);font-weight:600;font-size:26px;line-height:1.1;color:var(--murekkep)}
+.kisi-gorev{font-size:15px;color:var(--gri)}
 .ekip-on{font-family:var(--baslik);font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;margin:18px 0 14px}
 .ekip-metin p:not(.ekip-on){color:var(--gri);max-width:32em}
 @media (min-width:900px){.ekip{grid-template-columns:5fr 6fr;gap:64px;align-items:center}}
