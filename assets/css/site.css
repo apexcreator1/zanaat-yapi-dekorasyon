@@ -142,6 +142,10 @@ a{color:inherit}
 .yer span,.hizmet-gorsel span,.ekip-gorsel span{font:400 11.5px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--murekkep);background:rgba(247,245,240,.92);padding:7px 10px;text-align:center;max-width:80%}
 .kare figcaption{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:28px 14px 12px;color:#fff;font-size:14px;line-height:1.35;background:linear-gradient(transparent,rgba(20,18,15,.6));pointer-events:none}
 .kare figcaption:empty,.kare.bos figcaption{display:none}
+/* Örnek görsel etiketi: internetten alınmış görseller (fotograflar/aciklamalar.js → ORNEK_GORSEL) */
+.kare.ornek::after,.hizmet-gorsel.ornek::after{content:"Örnek görsel";position:absolute;left:10px;top:10px;z-index:3;pointer-events:none;
+  font:400 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;background:rgba(247,245,240,.92);padding:5px 7px;color:var(--murekkep)}
+.hizmet-gorsel.ornek::after{content:"Örnek";left:4px;top:4px;font-size:9px;letter-spacing:.06em;padding:3px 4px}
 @media (min-width:900px){
   .galeri{grid-auto-flow:row dense;grid-template-columns:repeat(3,1fr);grid-auto-rows:clamp(220px,22vw,320px);grid-auto-columns:auto;overflow:visible;margin:0;padding:0;gap:14px}
   .kare{aspect-ratio:auto}
@@ -206,6 +210,7 @@ a{color:inherit}
 .buyuk{border:0;padding:0;max-width:min(96vw,1400px);max-height:92vh;background:transparent}
 .buyuk::backdrop{background:rgba(20,18,15,.88)}
 .buyuk img{max-width:100%;max-height:88vh;object-fit:contain;margin:auto}
+.buyuk-not{position:fixed;left:14px;top:14px;margin:0;max-width:calc(100vw - 130px);font:400 12px/1.35 var(--mono);letter-spacing:.08em;text-transform:uppercase;background:var(--kagit);color:var(--murekkep);padding:9px 11px}
 .buyuk-kapat{position:fixed;top:14px;right:14px;font:500 15px/1 var(--metin);background:var(--kagit);color:var(--murekkep);border:0;padding:12px 16px;cursor:pointer}
 
 /* Görünürken beliren bölümler (yalnız hareket serbestse) */

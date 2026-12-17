@@ -6,6 +6,15 @@
 
   /* ---------- Fotoğraf yuvaları: dosya varsa gösterilir, yoksa çizim kalır ---------- */
   var aciklama = window.GALERI_ACIKLAMA || {};
+  var ornekler = window.ORNEK_GORSEL || [];
+  /* Örnek (internetten alınmış) görsel mi? Listede adı geçen dosya "Örnek görsel" etiketi taşır. */
+  function ornekMi(img) {
+    var yol = img.getAttribute('src').replace(/^.*fotograflar\//, '');
+    return ornekler.indexOf(yol) > -1;
+  }
+  function ornekAlt(img) {
+    if (img.alt && img.alt.indexOf('Örnek görsel') !== 0) img.alt = 'Örnek görsel: ' + img.alt;
+  }
   function yuva(img, dolu, bos) {
     function ok() { if (img.naturalWidth) dolu(); else bos(); }
     if (img.complete && img.getAttribute('src')) ok();
@@ -15,24 +24,30 @@
     var img = fig.querySelector('img');
     var dosya = img.getAttribute('src').split('/').pop();
     var yazi = aciklama[dosya];
+    var ornek = ornekMi(img);
     if (yazi) { fig.querySelector('figcaption').textContent = yazi; img.alt = yazi; }
-    yuva(img, function () { fig.classList.add('dolu'); fig.classList.remove('bos'); },
-      function () { fig.classList.add('bos'); img.removeAttribute('alt'); img.style.display = 'none'; });
+    if (ornek) ornekAlt(img);
+    yuva(img, function () { fig.classList.add('dolu'); fig.classList.remove('bos'); if (ornek) fig.classList.add('ornek'); },
+      function () { fig.classList.add('bos'); fig.classList.remove('ornek'); img.removeAttribute('alt'); img.style.display = 'none'; });
   });
   document.querySelectorAll('.hizmet-gorsel img, .ekip-gorsel img').forEach(function (img) {
-    var et = img.parentNode.querySelector('span');
-    yuva(img, function () { if (et) et.hidden = true; }, function () { img.style.display = 'none'; });
+    var kutu = img.parentNode, et = kutu.querySelector('span');
+    var ornek = ornekMi(img);
+    if (ornek) ornekAlt(img);
+    yuva(img, function () { if (et) et.hidden = true; if (ornek) kutu.classList.add('ornek'); },
+      function () { img.style.display = 'none'; });
   });
 
   /* ---------- Büyük fotoğraf ---------- */
   var dlg = document.getElementById('buyuk');
   if (dlg && dlg.showModal) {
-    var dImg = dlg.querySelector('img');
+    var dImg = dlg.querySelector('img'), dNot = dlg.querySelector('.buyuk-not');
     document.querySelectorAll('.kare-ac').forEach(function (b) {
       b.addEventListener('click', function () {
         var img = b.querySelector('img');
         if (!img.naturalWidth) return;
         dImg.src = img.src; dImg.alt = img.alt || '';
+        if (dNot) dNot.hidden = !b.parentNode.classList.contains('ornek');
         dlg.showModal();
       });
     });
